@@ -1,149 +1,107 @@
 /* ==========================================================================
-   Sanjai — Portfolio Interactive Scripts
-   Vanilla JavaScript: Navigation, Typing Effect, Code Tabs, Scroll Reveal,
-   and Live GitHub Public API Integration with Graceful Fallbacks.
+   Sanjai — Executive Golden-Yellow Portfolio JavaScript
+   Handles navigation, typing animation, code preview tabs, scroll reveal,
+   live GitHub API integration, and one-click email copying.
    ========================================================================== */
 
 document.addEventListener('DOMContentLoaded', () => {
   initNavbar();
   initTypingEffect();
-  initCodeEditorTabs();
+  initCodeTabs();
   initScrollReveal();
-  initGitHubActivity();
+  initGitHubStats();
   initCopyEmail();
-  setCurrentYear();
+  setYear();
 });
 
-/**
- * 1. Sticky Navbar & Mobile Navigation Toggle
- */
 function initNavbar() {
   const navbar = document.getElementById('navbar');
-  const navToggle = document.getElementById('nav-toggle');
-  const navMenu = document.getElementById('nav-menu');
-  const navLinks = document.querySelectorAll('.nav-link');
+  const toggle = document.getElementById('nav-toggle');
+  const menu = document.getElementById('nav-menu');
+  const links = document.querySelectorAll('.nav-link');
 
-  // Add glass backdrop when page scrolls
   window.addEventListener('scroll', () => {
-    if (window.scrollY > 24) {
-      navbar.classList.add('scrolled');
-    } else {
-      navbar.classList.remove('scrolled');
-    }
+    navbar.classList.toggle('scrolled', window.scrollY > 24);
   });
 
-  // Toggle mobile drawer
-  if (navToggle && navMenu) {
-    navToggle.addEventListener('click', () => {
-      const isOpen = navMenu.classList.toggle('open');
-      navToggle.setAttribute('aria-expanded', String(isOpen));
+  if (toggle && menu) {
+    toggle.addEventListener('click', () => {
+      const open = menu.classList.toggle('open');
+      toggle.setAttribute('aria-expanded', String(open));
     });
 
-    // Close drawer when any navigation link is clicked
-    navLinks.forEach((link) => {
+    links.forEach((link) => {
       link.addEventListener('click', () => {
-        navMenu.classList.remove('open');
-        navToggle.setAttribute('aria-expanded', 'false');
+        menu.classList.remove('open');
+        toggle.setAttribute('aria-expanded', 'false');
       });
     });
   }
 }
 
-/**
- * 2. Hero Animated Typing Effect
- * Cycles smoothly through Sanjai's developer mindset phrases.
- */
 function initTypingEffect() {
-  const typedElement = document.getElementById('typed-text');
-  if (!typedElement) return;
+  const el = document.getElementById('typed-text');
+  if (!el) return;
 
   const phrases = [
     'Building. Learning. Exploring.',
-    'Writing clean Python & FastAPI code.',
-    'Crafting responsive web experiences.',
-    'Growing through practical projects.'
+    'Python & FastAPI Developer.',
+    'Clean Web Interfaces.',
+    'Continuous Engineering Growth.'
   ];
 
-  let phraseIndex = 0;
-  let charIndex = phrases[0].length;
-  let isDeleting = false;
+  let pIndex = 0;
+  let cIndex = phrases[0].length;
+  let deleting = false;
 
-  function typeLoop() {
-    const currentPhrase = phrases[phraseIndex];
+  function loop() {
+    const current = phrases[pIndex];
+    cIndex += deleting ? -1 : 1;
+    el.textContent = current.substring(0, cIndex);
 
-    if (isDeleting) {
-      charIndex--;
-    } else {
-      charIndex++;
+    let speed = deleting ? 36 : 64;
+    if (!deleting && cIndex === current.length) {
+      speed = 2200;
+      deleting = true;
+    } else if (deleting && cIndex === 0) {
+      deleting = false;
+      pIndex = (pIndex + 1) % phrases.length;
+      speed = 380;
     }
-
-    typedElement.textContent = currentPhrase.substring(0, charIndex);
-
-    let delay = isDeleting ? 38 : 68;
-
-    if (!isDeleting && charIndex === currentPhrase.length) {
-      delay = 2200; // Pause at complete phrase
-      isDeleting = true;
-    } else if (isDeleting && charIndex === 0) {
-      isDeleting = false;
-      phraseIndex = (phraseIndex + 1) % phrases.length;
-      delay = 400;
-    }
-
-    setTimeout(typeLoop, delay);
+    setTimeout(loop, speed);
   }
 
-  // Start cycling after initial pause so first impression shows full tagline
   setTimeout(() => {
-    isDeleting = true;
-    typeLoop();
+    deleting = true;
+    loop();
   }, 2400);
 }
 
-/**
- * 3. Interactive Hero Code-Editor File Tabs
- */
-function initCodeEditorTabs() {
-  const tabButtons = document.querySelectorAll('.tab-btn');
-  const codePanels = document.querySelectorAll('.code-panel');
-  const langIndicator = document.getElementById('code-lang-indicator');
+function initCodeTabs() {
+  const tabs = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.code-panel');
 
-  tabButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const targetTab = btn.getAttribute('data-tab');
-
-      tabButtons.forEach((b) => {
-        b.classList.remove('active');
-        b.setAttribute('aria-selected', 'false');
+  tabs.forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const target = tab.getAttribute('data-tab');
+      tabs.forEach((t) => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
       });
+      panels.forEach((p) => p.classList.remove('active'));
 
-      codePanels.forEach((panel) => {
-        panel.classList.remove('active');
-      });
-
-      btn.classList.add('active');
-      btn.setAttribute('aria-selected', 'true');
-
-      const activePanel = document.getElementById(`tab-${targetTab}`);
-      if (activePanel) {
-        activePanel.classList.add('active');
-      }
-
-      if (langIndicator) {
-        langIndicator.textContent = targetTab.endsWith('.py') ? 'Python 3' : 'JSON';
-      }
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+      const panel = document.getElementById(`tab-${target}`);
+      if (panel) panel.classList.add('active');
     });
   });
 }
 
-/**
- * 4. Subtle Scroll-Reveal Animations via IntersectionObserver
- */
 function initScrollReveal() {
-  const revealElements = document.querySelectorAll('.reveal');
-
+  const items = document.querySelectorAll('.reveal');
   if (!('IntersectionObserver' in window)) {
-    revealElements.forEach((el) => el.classList.add('visible'));
+    items.forEach((i) => i.classList.add('visible'));
     return;
   }
 
@@ -159,15 +117,12 @@ function initScrollReveal() {
     { threshold: 0.12 }
   );
 
-  revealElements.forEach((el) => observer.observe(el));
+  items.forEach((i) => observer.observe(i));
 }
 
-/**
- * 5. Live GitHub Public API Integration with Graceful Fallbacks
- * Fetches public repo count, followers, and total stars for @sanjai-sanjai07.
- */
-async function initGitHubActivity() {
+async function initGitHubStats() {
   const username = 'sanjai-sanjai07';
+  const heroRepos = document.getElementById('hero-gh-repos');
   const reposEl = document.getElementById('gh-repos');
   const followersEl = document.getElementById('gh-followers');
   const starsEl = document.getElementById('gh-stars');
@@ -175,7 +130,6 @@ async function initGitHubActivity() {
   const contribImg = document.getElementById('gh-contrib-img');
   const contribFallback = document.getElementById('gh-contrib-fallback');
 
-  // Handle contribution chart image load failure gracefully
   if (contribImg && contribFallback) {
     contribImg.addEventListener('error', () => {
       contribImg.hidden = true;
@@ -184,96 +138,65 @@ async function initGitHubActivity() {
   }
 
   try {
-    const [userResponse, reposResponse] = await Promise.all([
+    const [userRes, reposRes] = await Promise.all([
       fetch(`https://api.github.com/users/${username}`),
       fetch(`https://api.github.com/users/${username}/repos?per_page=100`)
     ]);
 
-    if (!userResponse.ok || !reposResponse.ok) {
-      throw new Error('GitHub API rate limit or network response error');
+    if (!userRes.ok || !reposRes.ok) throw new Error('API limit');
+
+    const user = await userRes.json();
+    const repos = await reposRes.json();
+
+    if (typeof user.public_repos === 'number') {
+      if (reposEl) reposEl.textContent = user.public_repos;
+      if (heroRepos) heroRepos.textContent = user.public_repos;
     }
 
-    const userData = await userResponse.json();
-    const reposData = await reposResponse.json();
-
-    // Update profile metrics from live GitHub API
-    if (reposEl && typeof userData.public_repos === 'number') {
-      reposEl.textContent = userData.public_repos;
+    if (followersEl && typeof user.followers === 'number') {
+      followersEl.textContent = user.followers;
     }
 
-    if (followersEl && typeof userData.followers === 'number') {
-      followersEl.textContent = userData.followers;
-    }
+    if (Array.isArray(repos)) {
+      const stars = repos.reduce((sum, r) => sum + (r.stargazers_count || 0), 0);
+      if (starsEl) starsEl.textContent = stars;
 
-    // Sum stargazers across public repositories & update individual project cards
-    if (Array.isArray(reposData)) {
-      const totalStars = reposData.reduce(
-        (sum, repo) => sum + (repo.stargazers_count || 0),
-        0
-      );
-
-      if (starsEl) {
-        starsEl.textContent = totalStars;
-      }
-
-      // Update star badges on matching project cards
-      const starBadges = document.querySelectorAll('.repo-star-badge');
-      starBadges.forEach((badge) => {
-        const repoName = badge.getAttribute('data-repo');
-        const matchedRepo = reposData.find(
-          (r) => r.name.toLowerCase() === repoName.toLowerCase()
-        );
-        const countSpan = badge.querySelector('.star-count');
-        if (matchedRepo && countSpan) {
-          countSpan.textContent = matchedRepo.stargazers_count;
-        }
+      document.querySelectorAll('.star-pill').forEach((pill) => {
+        const name = pill.getAttribute('data-repo');
+        const match = repos.find((r) => r.name.toLowerCase() === name.toLowerCase());
+        const count = pill.querySelector('.star-count');
+        if (match && count) count.textContent = match.stargazers_count;
       });
     }
 
-    if (statusEl) {
-      statusEl.textContent = 'Live via GitHub API';
-    }
-  } catch (error) {
-    // Graceful fallback: never fabricate numbers if API is unreachable
+    if (statusEl) statusEl.textContent = 'Live GitHub API';
+  } catch {
     if (reposEl) reposEl.textContent = '3+';
-    if (followersEl) followersEl.textContent = 'GitHub';
-    if (starsEl) starsEl.textContent = 'View Profile';
-    if (statusEl) {
-      statusEl.textContent = 'Showing cached profile links';
-    }
+    if (heroRepos) heroRepos.textContent = '3+';
+    if (followersEl) followersEl.textContent = 'View';
+    if (starsEl) starsEl.textContent = 'View';
+    if (statusEl) statusEl.textContent = 'Profile Link';
   }
 }
 
-/**
- * 6. One-Click Email Copy Helper
- */
 function initCopyEmail() {
-  const copyBtn = document.getElementById('copy-email-btn');
-  const feedbackEl = document.getElementById('copy-feedback');
+  const btn = document.getElementById('copy-email-btn');
+  const feedback = document.getElementById('copy-feedback');
   const email = 'sanjai.jo007@gmail.com';
+  if (!btn || !feedback) return;
 
-  if (!copyBtn || !feedbackEl) return;
-
-  copyBtn.addEventListener('click', async () => {
+  btn.addEventListener('click', async () => {
     try {
       await navigator.clipboard.writeText(email);
-      feedbackEl.textContent = `Copied ${email} to clipboard!`;
+      feedback.textContent = `Copied ${email} to clipboard!`;
     } catch {
-      feedbackEl.textContent = `Email: ${email}`;
+      feedback.textContent = `Email: ${email}`;
     }
-
-    setTimeout(() => {
-      feedbackEl.textContent = '';
-    }, 3500);
+    setTimeout(() => (feedback.textContent = ''), 3500);
   });
 }
 
-/**
- * 7. Dynamic Footer Year
- */
-function setCurrentYear() {
+function setYear() {
   const yearEl = document.getElementById('current-year');
-  if (yearEl) {
-    yearEl.textContent = new Date().getFullYear();
-  }
+  if (yearEl) yearEl.textContent = new Date().getFullYear();
 }
