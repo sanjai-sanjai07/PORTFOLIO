@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Sanjai — Executive Golden-Yellow Portfolio JavaScript
+   Sanjai — Light Golden-Yellow & White Portfolio JavaScript
    Handles navigation, typing animation, code preview tabs, scroll reveal,
    live GitHub API integration, and one-click email copying.
    ========================================================================== */
